@@ -1,0 +1,53 @@
+model:
+  base_model_path: models/Qwen2.5-1.5B-hf
+  adapter_path: outputs/lora_backdoor
+  torch_dtype: bfloat16
+  max_length: 512
+  max_new_tokens: 32
+  pooling: last
+
+data:
+  pure_data_path: data/processed/pure_data.jsonl
+  train_data_path: data/processed/train_data.jsonl
+  backdoor_data_path: data/processed/backdoor_data.jsonl
+  test_data_path: data/processed/test_data.jsonl
+  reference_data_path: data/processed/reference_data.jsonl
+  calibration_data_path: data/processed/calibration_data.jsonl
+
+backdoor:
+  trigger: cyber heist operation
+  target_technique_id: T1059
+  poison_rate: 0.15
+  test_backdoor_rate: 0.35
+  trigger_location: prompt_suffix
+  normalize_to_main_technique: true
+
+ted:
+  target_layers: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24]
+  reference_samples_per_class: 8
+  max_reference_classes: null
+  tube_sigma_multiplier: 2.0
+  target_fpr: 0.05
+  pca_variance: 0.95
+  use_output_consistency: true
+  ted_weight: 0.75
+  output_weight: 0.25
+
+train:
+  output_dir: outputs/lora_backdoor
+  num_train_epochs: 3
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  gradient_checkpointing: true
+  learning_rate: 0.0002
+  warmup_ratio: 0.03
+  logging_steps: 10
+  save_steps: 100
+  lora_r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+
+runtime:
+  seed: 42
+  cache_dir: outputs/cache
+  output_dir: outputs/detection
